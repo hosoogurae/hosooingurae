@@ -24,7 +24,9 @@ const notoSansKr = Noto_Sans_KR({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL!),
   title: "호수공인중개사사무소 | 김포 구래동 부동산",
-  description: "김포 구래동 아파트·오피스텔·상가 전문. 호수공인중개사사무소.",
+  // 전화번호는 사무소 정보 상수(PHONE_NUMBER)에서 가져와 번호가 바뀌어도
+  // 한 곳만 고치면 되게 합니다.
+  description: `김포 구래동 아파트·상가 매매·전월세 매물과 단지별 실거래가. 호수마을e편한세상, 김포한강아이파크 등 구래동 전문 호수공인중개사사무소. ${PHONE_NUMBER}`,
   alternates: { canonical: "/" },
   openGraph: {
     siteName: "호수공인중개사사무소",
