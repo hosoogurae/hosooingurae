@@ -113,6 +113,38 @@ describe("buildListingsCanonicalPath — sort는 빼고, 필터+page는 유지�
   it("1페이지는 page 파라미터 없이 깨끗한 주소다", () => {
     expect(buildListingsCanonicalPath({}, 1)).toBe("/listings");
   });
+
+  it("인식하지 못한 필터 값은 canonical에서 빠진다(필터로도 무시되므로)", () => {
+    expect(buildListingsCanonicalPath({ propertyType: "아파트" }, 1)).toBe("/listings");
+    expect(
+      buildListingsCanonicalPath(
+        { propertyType: "villa", transactionType: "rent", priceRange: "10-20", page: "2" },
+        2,
+      ),
+    ).toBe("/listings?page=2");
+  });
+
+  it("인식한 값과 인식 못한 값이 섞이면 인식한 값만 남는다", () => {
+    expect(
+      buildListingsCanonicalPath({ propertyType: "apartment", transactionType: "전세" }, 1),
+    ).toBe("/listings?propertyType=apartment");
+  });
+
+  it("인식한 필터는 자기 자신을 가리킨다", () => {
+    expect(
+      buildListingsCanonicalPath(
+        { propertyType: "apartment", transactionType: "sale", priceRange: "3-5" },
+        1,
+      ),
+    ).toBe("/listings?propertyType=apartment&transactionType=sale&priceRange=3-5");
+  });
+
+  it("complexId는 필터와 같이 앞뒤 공백을 잘라 쓰고, 공백뿐이면 뺀다", () => {
+    expect(buildListingsCanonicalPath({ complexId: "  abc-1 " }, 1)).toBe(
+      "/listings?complexId=abc-1",
+    );
+    expect(buildListingsCanonicalPath({ complexId: "   " }, 1)).toBe("/listings");
+  });
 });
 
 describe("getPageNumbersToShow — 페이지가 많아져도 표시 개수가 접힌다", () => {

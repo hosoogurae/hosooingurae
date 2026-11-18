@@ -107,6 +107,50 @@ export function parseListingSearchParams(
   return filters;
 }
 
+/**
+ * 주소의 필터 파라미터 중 parseListingSearchParams가 실제로 적용하는 값만
+ * 쿼리 형태 그대로 돌려줍니다(canonical 주소 전용). 인식하지 못한 값
+ * (예: ?propertyType=아파트 — 필터로는 무시돼 전체 목록이 나옴)은 빼서,
+ * 화면 내용과 다른 주소가 canonical로 나가지 않게 합니다. 판정 기준은 위
+ * parseListingSearchParams와 같은 표(PROPERTY_TYPE_BY_QUERY 등)를 씁니다.
+ *
+ * featured(?featured=true)는 기존 canonical 규칙대로 포함하지 않습니다.
+ */
+export function getAppliedListingFilterParams(
+  searchParams: RawSearchParams,
+): { propertyType?: string; transactionType?: string; priceRange?: string; complexId?: string } {
+  const applied: {
+    propertyType?: string;
+    transactionType?: string;
+    priceRange?: string;
+    complexId?: string;
+  } = {};
+
+  const propertyType = firstValue(searchParams.propertyType);
+  if (propertyType && PROPERTY_TYPE_BY_QUERY[propertyType]) {
+    applied.propertyType = propertyType;
+  }
+
+  const transactionType = firstValue(searchParams.transactionType);
+  if (transactionType && TRANSACTION_TYPE_BY_QUERY[transactionType]) {
+    applied.transactionType = transactionType;
+  }
+
+  const priceRange = firstValue(searchParams.priceRange);
+  if (priceRange && PRICE_RANGE_BOUNDS[priceRange]) {
+    applied.priceRange = priceRange;
+  }
+
+  // complexId는 parseListingSearchParams와 같이 공백만 아니면 그대로(trim)
+  // 필터로 적용되므로, canonical에도 같은 값(trim)을 씁니다.
+  const complexId = firstValue(searchParams.complexId);
+  if (complexId && complexId.trim() !== "") {
+    applied.complexId = complexId.trim();
+  }
+
+  return applied;
+}
+
 export function hasActiveFilters(filters: ListingSearchFilters): boolean {
   return Object.keys(filters).length > 0;
 }

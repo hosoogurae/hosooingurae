@@ -1,4 +1,4 @@
-import type { RawSearchParams } from "./listingFilters";
+import { getAppliedListingFilterParams, type RawSearchParams } from "./listingFilters";
 
 /** 한 페이지에 보여줄 매물 건수. */
 export const LISTINGS_PAGE_SIZE = 24;
@@ -63,13 +63,17 @@ export function buildListingsPageHref(currentParams: RawSearchParams, page: numb
  * canonical 태그 전용 주소. sort는 뺍니다 — 같은 필터+페이지를 정렬만 다르게
  * 본 주소들은 매물 구성 자체는 같은(순서만 다른) 사실상 중복 콘텐츠라,
  * 하나(기본 정렬)로 신호를 모아주기 위함입니다. 반면 필터는 실제로 다른
- * 매물 집합을 가리키므로 canonical도 각 조합을 그대로 유지합니다.
+ * 매물 집합을 가리키므로 canonical도 각 조합을 유지합니다 — 단, 실제로
+ * 적용된 필터 값만 넣습니다(getAppliedListingFilterParams). 인식하지 못한
+ * 값(예: ?propertyType=아파트)은 필터로 무시돼 화면이 전체 목록과 같으므로
+ * canonical에서도 뺍니다.
  */
 export function buildListingsCanonicalPath(currentParams: RawSearchParams, page: number): string {
+  const applied = getAppliedListingFilterParams(currentParams);
   const params = new URLSearchParams();
   for (const key of PRESERVED_PARAM_KEYS) {
     if (key === "sort") continue;
-    const value = firstValue(currentParams[key]);
+    const value = applied[key];
     if (value) params.set(key, value);
   }
   if (page > 1) params.set("page", String(page));
