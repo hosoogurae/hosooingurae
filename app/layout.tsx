@@ -11,6 +11,7 @@ import {
 } from "./data/contact";
 import { SiteChrome } from "./components/SiteChrome";
 import CompareBar from "./components/CompareBar";
+import { VercelAnalytics } from "./components/VercelAnalytics";
 import { getApartmentComplexOptions } from "./lib/listings";
 import { getSeoulToday, getUpcomingHolidays } from "./lib/holiday";
 
@@ -97,6 +98,7 @@ export default async function RootLayout({
           {children}
         </SiteChrome>
         <CompareBar />
+        <VercelAnalytics />
         <Script id="pwa-sw-register" strategy="afterInteractive">
           {`
             if ('serviceWorker' in navigator) {
