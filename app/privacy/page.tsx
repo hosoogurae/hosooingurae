@@ -135,7 +135,7 @@ export default function PrivacyPolicyPage() {
 
       <Section title="7. 시행일">
         <p>
-          이 개인정보처리방침은 2026년 9월 13일부터 시행되며, 이전
+          이 개인정보처리방침은 2026년 11월 19일부터 시행되며, 이전
           개인정보처리방침을 대체합니다.
         </p>
       </Section>
