@@ -92,6 +92,11 @@ export default function PrivacyPolicyPage() {
         </p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>Vercel Inc. — 웹사이트 호스팅</li>
+          <li>
+            Vercel Inc. — 방문 통계(Vercel Web Analytics). 쿠키를 사용하지
+            않으며, 방문한 페이지 주소·유입 경로·접속 국가/지역·기기 및
+            브라우저 종류를 개인을 특정하지 않는 집계 통계로만 이용합니다.
+          </li>
           <li>Supabase, Inc. — 데이터베이스 및 첨부 사진 파일 저장</li>
           <li>
             OpenAI — 사무소 대면 상담 시 사무소 직원의 청각 보조를 위한
