@@ -7,6 +7,7 @@ import {
   getListingSortColumn,
   type ListingSortKey,
 } from "./listingSort";
+import { applyPublicListingCondition } from "./publicListingCondition";
 import { getSupabaseClient } from "./supabase/client";
 import type { ListingRow } from "./supabase/database.types";
 import { listingRowToListing } from "./supabase/mappers";
@@ -347,13 +348,9 @@ function applyListingFilters<
   let result = query;
 
   if (!options.includeDrafts) {
-    // completed/hold는 status(공개 여부)와 무관하게 항상 공개 조회에서 제외 —
-    // 관리자가 status를 따로 안 바꿔도 계약완료/보류 매물이 계속 광고되는
-    // 사고를 막기 위함(app/data/listings.ts의 DealStatus 주석 참고).
-    result = result.eq("status", "published").in("deal_status", [
-      "advertising",
-      "negotiating",
-    ]);
+    // 공개 조건(published + 광고중/협의중)은 상세(getListingById)와 같은
+    // 함수를 씁니다 — app/lib/publicListingCondition.ts 참고.
+    result = applyPublicListingCondition(result);
   }
 
   if (filters?.propertyType) {
@@ -583,10 +580,7 @@ export async function getListingById(
 
   let query = supabase.from("listings").select("*").eq("id", id);
   if (!options.includeDrafts) {
-    query = query.eq("status", "published").in("deal_status", [
-      "advertising",
-      "negotiating",
-    ]);
+    query = applyPublicListingCondition(query);
   }
 
   const { data: row, error } = await query.maybeSingle();
